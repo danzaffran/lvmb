@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LVMB manifolds with m=1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c232c; --ink:#e6edf3; --muted:#8b949e;
+    --line:#30363d; --accent:#58a6ff; --green:#3fb950; --virt:#f0883e; --indis:#e879f9;
+    --dot:#aab2bd;
+    --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+  main{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  #content-row{flex:1 1 auto;display:flex;flex-direction:row;min-height:0}
+  #stage{flex:1;position:relative;min-width:0;overflow:hidden}
+  canvas#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .ov{position:absolute;pointer-events:none;z-index:5;max-width:48%;display:flex;flex-direction:column;gap:0}
+  #ov-tl{top:4px;left:6px;align-items:flex-start}
+  #ov-tr{top:4px;right:6px;align-items:flex-end;text-align:right}
+  #ov-bl{bottom:4px;left:6px;align-items:flex-start}
+  #ov-br{bottom:4px;right:6px;align-items:flex-end;text-align:right}
+  #ov-tl .ov-body,#ov-bl .ov-body{align-items:flex-start}
+  #ov-tr .ov-body,#ov-br .ov-body{align-items:flex-end}
+  .ov-body{display:flex;flex-direction:column}
+  .ov .katex-display{margin:1px 0}
+  #n-ctrl{display:flex;align-items:center;gap:4px}
+  #n-label{font-size:12px;color:var(--muted)}
+  .nbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:4px;width:22px;height:22px;cursor:pointer;font-size:14px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+  .nbtn:hover{border-color:var(--accent)}
+  .panel-ctrl{display:flex;align-items:center;gap:4px;margin-top:3px;flex-shrink:0;flex-wrap:wrap;pointer-events:auto}
+  .fbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:4px;height:18px;min-width:20px;padding:0 3px;cursor:pointer;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .fbtn:hover{border-color:var(--accent)}
+  .ov-slider{pointer-events:auto;width:150px;height:14px;accent-color:var(--accent);cursor:pointer;margin:3px 0;opacity:.45;transition:opacity .15s}
+  .ov-slider:hover{opacity:1}
+  #flip-picker{position:fixed;z-index:60;display:flex;align-items:center;gap:8px;background:var(--panel2);border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.6)}
+  #flip-picker .fp-label{font-size:24px;color:var(--muted);margin-right:2px}
+  #flip-picker button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;min-width:52px;height:52px;font-size:28px;font-weight:600;cursor:pointer}
+  #flip-picker button:hover{border-color:var(--accent);background:rgba(88,166,255,.15)}
+  .ov-big{font-size:30px;line-height:1.2;white-space:nowrap}
+  .ov-big .katex{font-size:1em}
+  #bottom-handle{flex:0 0 auto;height:6px;background:var(--line);cursor:ns-resize;transition:background .15s}
+  #bottom-handle:hover,#bottom-handle.act{background:var(--accent)}
+  #bottom-row{flex:0 0 auto;display:flex;background:var(--panel);border-top:1px solid var(--line);height:56px;overflow:hidden}
+  #info-panel{flex:0 0 200px;padding:8px 10px 8px 12px;border-right:1px solid var(--line);color:var(--muted);display:flex;flex-direction:column;justify-content:flex-start;gap:5px;overflow:hidden}
+  #info-content{font-size:12px;display:flex;flex-direction:column;gap:3px}
+  #info-panel .iv{display:flex;justify-content:space-between}
+  #chips-scroll{flex:1;display:flex;gap:10px;padding:10px 12px;overflow-x:auto;overflow-y:hidden}
+  .mono{font-family:var(--mono);font-size:13.5px}
+  .note{color:var(--muted);font-size:12.5px;line-height:1.5}
+  .warn{color:var(--virt)}
+  .chip{flex:0 0 auto;width:152px;display:flex;flex-direction:column;gap:5px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--panel2);overflow:hidden}
+  .chip:hover{border-color:var(--accent)}
+  .chip.sel{border:2px solid var(--accent);background:rgba(88,166,255,.18);box-shadow:0 0 0 2px rgba(88,166,255,.25)}
+  .chip .chead{display:flex;align-items:center;gap:7px}
+  .chip .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .chip .dot.real{background:var(--green)} .chip .dot.virt{background:var(--virt)}
+  .chip .meta{color:var(--muted);font-size:12px;margin-left:auto}
+  .chip .tris{font-family:var(--mono);font-size:11.5px;line-height:1.45;color:var(--ink);overflow-y:auto;min-height:0;flex:1}
+  .chip .tris span{margin-right:6px}
+  .chip.sel{width:auto}
+  .chip.sel .tris{font-size:46px;line-height:1.25;overflow:visible;display:grid;grid-auto-flow:column;gap:0 22px;align-content:start}
+  .chip.sel .tris span{margin:0;white-space:nowrap;cursor:pointer;border-radius:8px;padding:0 5px}
+  .chip.sel .tris span:hover{background:rgba(88,166,255,.12)}
+  .chip .tris span.t1{color:#79b8ff;background:rgba(88,166,255,.25);outline:1.5px solid var(--accent)}
+  .chip .tris span.t2{color:#e879f9;background:rgba(232,121,249,.22);outline:1.5px solid var(--indis)}
+</style>
+</head>
+<body>
+<main>
+  <div id="content-row">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div class="ov" id="ov-tl">
+        <input type="range" class="ov-slider" id="f-slider" min="6" max="150" step="1" value="50">
+        <div class="ov-body" id="formula-content"></div>
+      </div>
+      <div class="ov" id="ov-tr">
+        <input type="range" class="ov-slider" id="t-slider" min="6" max="250" step="1" value="6">
+        <div class="ov-body" id="topo-content"></div>
+      </div>
+      <div class="ov" id="ov-bl">
+        <div class="ov-body" id="u-content"></div>
+        <input type="range" class="ov-slider" id="u-slider" min="6" max="250" step="1" value="83">
+      </div>
+      <div class="ov" id="ov-br">
+        <div class="ov-body" id="fib-content"></div>
+        <input type="range" class="ov-slider" id="b-slider" min="6" max="250" step="1" value="6">
+      </div>
+    </div>
+  </div>
+  <div id="bottom-handle"></div>
+  <div id="bottom-row">
+    <div id="info-panel">
+      <div class="panel-ctrl" style="margin-top:0">
+        <button class="fbtn" id="iminus">A−</button>
+        <button class="fbtn" id="iplus">A+</button>
+        <div id="n-ctrl">
+          <button class="nbtn" id="minus">–</button>
+          <span id="n-label">n=<b id="nval" class="mono">5</b></span>
+          <button class="nbtn" id="plus">+</button>
+          <button class="nbtn" id="reset">↺</button>
+        </div>
+      </div>
+      <div id="info-content"></div>
+    </div>
+    <div id="chips-scroll"></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+/* =========================================================================
+   LVMB manifolds, m = 1.  Conventions: Battaglia–Zaffran (arXiv:1108.1637).
+   Points Λ^R_1..Λ^R_n ∈ R^2.  d=n-3, bases E_α^c size 2m+1=3.
+   Virtual chamber E={E_α^c}; realizable ⇔ ⋂_α int(P_α)≠∅ (BZ §4.5.1 #4).
+   Topology of Z=M_1 via doubled López de Medrano (Thm 1–2); N ≈ Z/S^1.
+   ========================================================================= */
+const S = {
+  n:5, pts:[], drag:-1, pan:null,
+  chambers:[], sel:-1,
+  curChamber:null, center:null, selTriKeys:null,
+  generic:true, enumCapped:false,
+  bottomH:56,
+};
+const palette=["#58a6ff","#3fb950","#f0883e","#d2a8ff","#f85149","#56d4dd","#e3b341","#ff7b9c","#a5d6ff","#7ee787"];
+
+/* ----------------------------- geometry (verified) --------------------- */
+const EPS=1e-9;
+function cross(ax,ay,bx,by){return ax*by-ay*bx;}
+function orient(a,b,c){return cross(b.x-a.x,b.y-a.y,c.x-a.x,c.y-a.y);}
+function inTriStrict(q,a,b,c){
+  const d1=orient(a,b,q),d2=orient(b,c,q),d3=orient(c,a,q);
+  const hasNeg=(d1<-EPS)||(d2<-EPS)||(d3<-EPS), hasPos=(d1>EPS)||(d2>EPS)||(d3>EPS);
+  return !(hasNeg&&hasPos);
+}
+function convexHull(points){
+  const p=points.slice().sort((a,b)=>a.x-b.x||a.y-b.y);
+  if(p.length<3) return p.slice();
+  const lo=[]; for(const pt of p){while(lo.length>=2&&orient(lo[lo.length-2],lo[lo.length-1],pt)<=0)lo.pop();lo.push(pt);}
+  const up=[]; for(let i=p.length-1;i>=0;i--){const pt=p[i];while(up.length>=2&&orient(up[up.length-2],up[up.length-1],pt)<=0)up.pop();up.push(pt);}
+  lo.pop();up.pop(); return lo.concat(up);
+}
+function convexHullContains(pts,q){
+  if(pts.length<3) return false;
+  const h=convexHull(pts); let sign=0;
+  for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],o=orient(a,b,q);
+    if(o>1e-9){if(sign<0)return false;sign=1;} else if(o<-1e-9){if(sign>0)return false;sign=-1;}}
+  return true;
+}
+function trianglesIntersection(triList,pts){
+  let poly=[{x:-1e4,y:-1e4},{x:1e4,y:-1e4},{x:1e4,y:1e4},{x:-1e4,y:1e4}];
+  for(const tri of triList){
+    let a=pts[tri[0]],b=pts[tri[1]],c=pts[tri[2]];
+    if(orient(a,b,c)<0){const t=b;b=c;c=t;}
+    poly=clipHalfplane(poly,a,b); poly=clipHalfplane(poly,b,c); poly=clipHalfplane(poly,c,a);
+    if(poly.length<3) return null;
+  }
+  const ar=polyArea(poly); if(ar<1e-7) return null;
+  return {poly,area:ar,centroid:polyCentroid(poly)};
+}
+function clipHalfplane(poly,p,q){
+  const out=[], nx=-(q.y-p.y), ny=(q.x-p.x), side=v=>nx*(v.x-p.x)+ny*(v.y-p.y);
+  for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],sa=side(A),sb=side(B);
+    if(sa>=-1e-12)out.push(A);
+    if((sa>1e-12&&sb<-1e-12)||(sa<-1e-12&&sb>1e-12)){const t=sa/(sa-sb);out.push({x:A.x+t*(B.x-A.x),y:A.y+t*(B.y-A.y)});}}
+  return out;
+}
+function polyArea(poly){let a=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];a+=p.x*q.y-q.x*p.y;}return Math.abs(a)/2;}
+function polyCentroid(poly){let a=0,cx=0,cy=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];const f=p.x*q.y-q.x*p.y;a+=f;cx+=(p.x+q.x)*f;cy+=(p.y+q.y)*f;}a*=0.5;if(Math.abs(a)<1e-12){let mx=0,my=0;for(const v of poly){mx+=v.x;my+=v.y;}return{x:mx/poly.length,y:my/poly.length};}return{x:cx/(6*a),y:cy/(6*a)};}
+
+/* --------------------------- combinatorics (verified) ------------------ */
+const keyOf=arr=>arr.join(',');
+function complement(sub,n){const set=new Set(sub),c=[];for(let i=0;i<n;i++)if(!set.has(i))c.push(i);return c;}
+function circuits(pts){
+  const n=pts.length,cs=[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const Zp=[],Zm=[];
+    for(let m=0;m<n;m++){if(m===i||m===j)continue;const o=orient(pts[i],pts[j],pts[m]);if(o>EPS)Zp.push(m);else if(o<-EPS)Zm.push(m);}
+    if(Zp.length===0||Zm.length===0)continue;
+    cs.push({Zp,Zm,Z:Zp.concat(Zm).sort((a,b)=>a-b)});}
+  return cs;
+}
+function trianglesContaining(pts,nu){
+  const n=pts.length,t=[];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++) if(inTriStrict(nu,pts[i],pts[j],pts[k])) t.push([i,j,k]);
+  return t;
+}
+function seedTriangulation(pts,nu){
+  const n=pts.length,f=new Set();
+  for(const t of trianglesContaining(pts,nu)) f.add(keyOf(complement(t,n)));
+  return f;
+}
+function sideFacets(circ,side){return side.map(z=>keyOf(circ.Z.filter(x=>x!==z)));}
+function canonOf(fs){return [...fs].sort().join('|');}
+function genericPoint(pts,q){const n=pts.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.abs(orient(pts[i],pts[j],q))<1e-7)return false;return true;}
+function seedCandidates(pts){const c={x:0,y:0};for(const p of pts){c.x+=p.x;c.y+=p.y;}c.x/=pts.length;c.y/=pts.length;const out=[c];for(let k=0;k<24;k++){const a=k*0.618*2*Math.PI;out.push({x:c.x+0.07*Math.cos(a)*(1+k*0.03),y:c.y+0.07*Math.sin(a)*(1+k*0.03)});}return out;}
+
+function enumerateChambers(pts){
+  const n=pts.length; if(n<4) return {chambers:[],capped:false};
+  let nu=null; for(const cand of seedCandidates(pts)){if(convexHullContains(pts,cand)&&genericPoint(pts,cand)){nu=cand;break;}}
+  if(!nu) return {chambers:[],capped:false};
+  const seed=seedTriangulation(pts,nu); if(seed.size===0) return {chambers:[],capped:false};
+  const circs=circuits(pts), seen=new Map(), queue=[seed]; seen.set(canonOf(seed),seed);
+  const CAP=4000; let capped=false;
+  while(queue.length){
+    const T=queue.shift();
+    for(const c of circs){
+      for(const [from,to] of [[c.Zp,c.Zm],[c.Zm,c.Zp]]){
+        const fromF=sideFacets(c,from); let ok=true; for(const f of fromF){if(!T.has(f)){ok=false;break;}}
+        if(!ok) continue;
+        const nT=new Set(T); for(const f of fromF)nT.delete(f); for(const f of sideFacets(c,to))nT.add(f);
+        const ck=canonOf(nT);
+        if(!seen.has(ck)){seen.set(ck,nT); if(seen.size>CAP){capped=true;break;} queue.push(nT);}
+      }
+      if(capped)break;
+    }
+    if(capped)break;
+  }
+  const chambers=[];
+  for(const fs of seen.values()){
+    const triangles=[...fs].map(k=>complement(k.split(',').map(Number),n).sort((a,b)=>a-b));
+    triangles.sort((a,b)=>keyOf(a)<keyOf(b)?-1:1);
+    const inter=trianglesIntersection(triangles,pts), real=!!inter;
+    chambers.push(decorate({triangles,triKeys:new Set(triangles.map(keyOf)),real,center:real?inter.centroid:null,cell:real?inter.poly:null},pts));
+  }
+  orderByAdjacency(chambers);
+  return {chambers,capped};
+}
+function decorate(ch,pts){
+  const n=pts.length;
+  const part=ch.real?ldmPartition(pts,ch.center):ldmPartitionCombinatorial(ch.triangles,n,pts);
+  ch.partition=part; ch.topo=topology(part,n);
+  ch.indis=ch.real?indispensable(pts,ch.center):indispensableCombinatorial(ch.triangles,n);
+  return ch;
+}
+function orderByAdjacency(ch){
+  if(ch.length<=2)return;
+  const used=new Array(ch.length).fill(false); let start=ch.findIndex(c=>c.real); if(start<0)start=0;
+  const order=[start]; used[start]=true;
+  for(let s=1;s<ch.length;s++){const last=ch[order[order.length-1]];let best=-1,bs=-1;
+    for(let i=0;i<ch.length;i++){if(used[i])continue;let sh=0;for(const k of ch[i].triKeys)if(last.triKeys.has(k))sh++;if(sh>bs){bs=sh;best=i;}}
+    used[best]=true;order.push(best);}
+  const re=order.map(i=>ch[i]); ch.length=0; for(const c of re)ch.push(c);
+}
+
+/* build a single chamber live (no enumeration) — for dragging / cell click */
+function buildFromCenter(pts,nu){
+  if(!convexHullContains(pts,nu)) return null;
+  const triangles=trianglesContaining(pts,nu); if(!triangles.length) return null;
+  triangles.sort((a,b)=>keyOf(a)<keyOf(b)?-1:1);
+  const inter=trianglesIntersection(triangles,pts);
+  const ch={triangles,triKeys:new Set(triangles.map(keyOf)),real:true,center:nu,cell:inter?inter.poly:null};
+  return decorate(ch,pts);
+}
+function buildFromTriKeys(pts,triKeys){
+  const triangles=[...triKeys].map(k=>k.split(',').map(Number)); triangles.sort((a,b)=>keyOf(a)<keyOf(b)?-1:1);
+  const inter=trianglesIntersection(triangles,pts);
+  const ch={triangles,triKeys:new Set(triKeys),real:!!inter,center:inter?inter.centroid:null,cell:inter?inter.poly:null};
+  return decorate(ch,pts);
+}
+
+/* ---------------- López de Medrano partition (verified) ---------------- */
+function ldmPartition(pts,center){
+  const n=pts.length, eq=Array.from({length:n},()=>new Array(n).fill(true));
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let sep=false;
+    for(let m=0;m<n;m++){if(m===i||m===j)continue;if(inTriStrict(center,pts[i],pts[j],pts[m])){sep=true;break;}}
+    eq[i][j]=eq[j][i]=!sep;}
+  const comp=new Array(n).fill(-1); let nc=0;
+  for(let i=0;i<n;i++)if(comp[i]<0){const st=[i];comp[i]=nc;while(st.length){const a=st.pop();for(let b=0;b<n;b++)if(comp[b]<0&&eq[a][b]){comp[b]=nc;st.push(b);}}nc++;}
+  const classes=[];
+  for(let c=0;c<nc;c++){const mem=[];let ax=0,ay=0;for(let i=0;i<n;i++)if(comp[i]===c){mem.push(i);ax+=pts[i].x-center.x;ay+=pts[i].y-center.y;}classes.push({members:mem,ang:Math.atan2(ay,ax),size:mem.length});}
+  classes.sort((a,b)=>a.ang-b.ang);
+  const k=classes.length, ns=classes.map(c=>c.size), l=(k-1)/2, ds=[];
+  for(let i=0;i<k;i++){let s=0;for(let t=0;t<l;t++)s+=ns[(i+t)%k];ds.push(s);}
+  return {k,l,ns,ds,classes,oddOK:(k%2===1),d:ds.length?Math.min(...ds):0};
+}
+/* Combinatorial LdM partition: i~j iff no triangle in the chamber has both i and j.
+   Equivalent to the geometric version for realizable chambers; extends to virtual ones by Bosio. */
+function ldmPartitionCombinatorial(triangles,n,pts){
+  const adj=Array.from({length:n},()=>new Array(n).fill(false));
+  for(const tri of triangles){const [a,b,c]=tri;adj[a][b]=adj[b][a]=true;adj[a][c]=adj[c][a]=true;adj[b][c]=adj[c][b]=true;}
+  const comp=new Array(n).fill(-1); let nc=0;
+  for(let i=0;i<n;i++){if(comp[i]>=0)continue;comp[i]=nc;const st=[i];while(st.length){const a=st.pop();for(let b=0;b<n;b++)if(comp[b]<0&&!adj[a][b]){comp[b]=nc;st.push(b);}}nc++;}
+  let gx=0,gy=0;for(const p of pts){gx+=p.x;gy+=p.y;}gx/=n;gy/=n;
+  const classes=[];
+  for(let c=0;c<nc;c++){const mem=[];let ax=0,ay=0;for(let i=0;i<n;i++)if(comp[i]===c){mem.push(i);ax+=pts[i].x-gx;ay+=pts[i].y-gy;}classes.push({members:mem,ang:Math.atan2(ay,ax),size:mem.length});}
+  classes.sort((a,b)=>a.ang-b.ang);
+  const k=nc,ns=classes.map(c=>c.size),l=(k-1)/2,ds=[];
+  for(let i=0;i<k;i++){let s=0;for(let t=0;t<l;t++)s+=ns[(i+t)%k];ds.push(s);}
+  return {k,l,ns,ds,classes,oddOK:(k%2===1),d:ds.length?Math.min(...ds):0};
+}
+function indispensable(pts,center){const n=pts.length,r=[];for(let i=0;i<n;i++){const o=[];for(let j=0;j<n;j++)if(j!==i)o.push(pts[j]);if(!convexHullContains(o,center))r.push(i);}return r;}
+function indispensableCombinatorial(triangles,n){const r=[];for(let i=0;i<n;i++){let all=triangles.length>0;for(const t of triangles)if(!t.includes(i)){all=false;break;}if(all)r.push(i);}return r;}
+
+/* ------------------------- topology readout (verified) ----------------- */
+function topology(part,n){
+  const {k,ns,ds,oddOK}=part;
+  if(!oddOK) return {ok:false,msg:"non-generic (k even — WH violated)"};
+  if(k===1) return {ok:true,Z:"\\varnothing",N:"\\varnothing",note:"Poincaré configuration"};
+  if(k===3){const f=ns.map(ni=>`S^{${2*ni-1}}`);return {ok:true,Z:f.join("\\times "),N:`\\big(${f.join("\\times ")}\\big)/S^1`,note:"k = 3 (product of three spheres)"};}
+  const terms=ds.map(di=>`S^{${2*di-1}}\\times S^{${2*n-2*di-2}}`);
+  return {ok:true,Z:joinConnSum(terms),N:`\\big(${joinConnSum(terms)}\\big)/S^1`,note:`k = ${k}`};
+}
+function joinConnSum(terms){const c=[];for(const t of terms){if(c.length&&c[c.length-1].t===t)c[c.length-1].c++;else c.push({t,c:1});}return c.map(o=>o.c>1?`\\big(${o.t}\\big)^{\\,\\#${o.c}}`:o.t).join("\\;\\#\\;");}
+function checkGeneric(pts){const n=pts.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y)<1e-6)return false;for(let m=j+1;m<n;m++)if(Math.abs(orient(pts[i],pts[j],pts[m]))<1e-6)return false;}return true;}
+
+/* ============================ rendering ================================= */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1; const view={scale:150,ox:0,oy:0};
+function resize(){DPR=window.devicePixelRatio||1;const r=cv.parentElement.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);if(window.katex){renderOverlay();renderUPanel();renderTopoOverlay();}fitView();draw();}
+function fitView(){
+  let minx=-1.4,maxx=1.4,miny=-1.4,maxy=1.4;for(const p of S.pts){minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x);miny=Math.min(miny,p.y);maxy=Math.max(maxy,p.y);}
+  const pad=0.55;minx-=pad;maxx+=pad;miny-=pad;maxy+=pad;
+  const topInset=18, botInset=18;
+  const availH=Math.max(120,H-topInset-botInset);
+  const sx=W/(maxx-minx),sy=availH/(maxy-miny);
+  view.scale=Math.min(sx,sy)*0.9;
+  view.ox=W/2-view.scale*(minx+maxx)/2;
+  view.oy=(topInset+availH/2)+view.scale*(miny+maxy)/2;
+}
+const wx=x=>view.ox+view.scale*x, wy=y=>view.oy-view.scale*y, sx2w=px=>(px-view.ox)/view.scale, sy2w=py=>(view.oy-py)/view.scale;
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawChamber();
+  drawPoints();
+}
+function drawChamber(){
+  const ch=S.curChamber; if(!ch) return;
+  // overlap shading (subdued fills only — no lines), so the cell can pop
+  ctx.globalCompositeOperation='lighter';
+  for(const tri of ch.triangles){const A=S.pts[tri[0]],B=S.pts[tri[1]],C=S.pts[tri[2]];
+    ctx.beginPath();ctx.moveTo(wx(A.x),wy(A.y));ctx.lineTo(wx(B.x),wy(B.y));ctx.lineTo(wx(C.x),wy(C.y));ctx.closePath();
+    ctx.fillStyle=ch.real?"rgba(46,120,60,0.05)":"rgba(240,136,62,0.085)";ctx.fill();}
+  ctx.globalCompositeOperation='source-over';
+  // triangle sides (the only lines)
+  for(const tri of ch.triangles){const A=S.pts[tri[0]],B=S.pts[tri[1]],C=S.pts[tri[2]];
+    ctx.beginPath();ctx.moveTo(wx(A.x),wy(A.y));ctx.lineTo(wx(B.x),wy(B.y));ctx.lineTo(wx(C.x),wy(C.y));ctx.closePath();
+    ctx.strokeStyle=ch.real?"rgba(86,180,100,0.45)":"rgba(240,136,62,0.5)";ctx.lineWidth=1;ctx.stroke();}
+  // realizable cell ⋂ P_α : bright LIGHT green fill that pops above everything
+  if(ch.real&&ch.cell&&ch.cell.length>=3){
+    ctx.save();
+    ctx.shadowColor="rgba(134,239,172,0.9)";ctx.shadowBlur=16;
+    ctx.beginPath();ctx.moveTo(wx(ch.cell[0].x),wy(ch.cell[0].y));
+    for(let i=1;i<ch.cell.length;i++)ctx.lineTo(wx(ch.cell[i].x),wy(ch.cell[i].y));ctx.closePath();
+    ctx.fillStyle="#b7f7c9";ctx.fill();
+    ctx.restore();
+  }
+  // replacement-property highlights: T1 (blue) and T2 (violet)
+  const strokeTri=(tri,color)=>{const A=S.pts[tri[0]],B=S.pts[tri[1]],C=S.pts[tri[2]];
+    ctx.beginPath();ctx.moveTo(wx(A.x),wy(A.y));ctx.lineTo(wx(B.x),wy(B.y));ctx.lineTo(wx(C.x),wy(C.y));ctx.closePath();
+    ctx.lineWidth=3.5;ctx.strokeStyle=color;ctx.stroke();};
+  if(typeof FLIP!=='undefined'){
+    if(FLIP.t1)strokeTri(FLIP.t1,'#58a6ff');
+    if(FLIP.t2)strokeTri(FLIP.t2,'#e879f9');
+  }
+}
+function subDigits(n){return String(n).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[+d]).join('');}
+function drawPoints(){
+  const ch=S.curChamber;
+  const indis=ch?new Set(ch.indis):new Set();
+  let cx=0,cy=0;
+  for(const p of S.pts){cx+=wx(p.x);cy+=wy(p.y);}
+  cx/=S.pts.length; cy/=S.pts.length;
+  for(let i=0;i<S.pts.length;i++){
+    const p=S.pts[i], x=wx(p.x), y=wy(p.y), isI=indis.has(i);
+    if(isI){
+      ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fillStyle="rgba(232,121,249,0.18)";ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fillStyle="#e879f9";ctx.fill();
+      ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();
+    } else {
+      ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fillStyle="#aab2bd";ctx.fill();
+      ctx.lineWidth=1.5;ctx.strokeStyle="rgba(0,0,0,0.5)";ctx.stroke();
+    }
+    const dx=x-cx, dy=y-cy, len=Math.hypot(dx,dy)||1;
+    const lx=x+dx/len*32, ly=y+dy/len*32;
+    ctx.fillStyle="#e6edf3";ctx.font="600 18px "+getComputedStyle(document.body).fontFamily;
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("λ"+subDigits(i+1),lx,ly);
+  }
+}
+
+/* --------------------- formula / U / topo panels ---------------------- */
+const formulaPanel=document.getElementById('formula-content');
+const SF={base:32,manual:true,px:50},SU={base:32,manual:true,px:83},
+      ST={base:128,manual:true,px:6},SB={base:128,manual:true,px:6},SI={base:12};
+// apply a user-chosen size directly (no fit clamp — overlap allowed, user decides)
+function applySize(cid,px){document.querySelectorAll('#'+cid+' .ov-big').forEach(b=>b.style.fontSize=px+'px');}
+// keep the slider knob in sync with the auto-fitted size
+function syncSlider(sid,cid){
+  const sl=document.getElementById(sid), b=document.querySelector('#'+cid+' .ov-big');
+  if(sl&&b)sl.value=Math.round(parseFloat(b.style.fontSize)||0);
+}
+function renderOverlay(){
+  const n=S.pts.length;
+  const formulaTex=`t\\cdot[z_1:\\cdots:z_{${n}}]=[e^{\\lambda_1 t}z_1:\\cdots:e^{\\lambda_{${n}} t}z_{${n}}]`;
+  const titleTex=`\\mathbb{C}\\text{-action on }\\mathbb{CP}^{${n-1}}`;
+  formulaPanel.innerHTML=`<div class="ov-big" data-tex="${titleTex}"></div><div class="ov-big" data-tex="${formulaTex}"></div>`;
+  if(window.katex){
+    renderMath(formulaPanel);
+    if(SF.manual)applySize('formula-content',SF.px);
+    else{ fitBig(formulaPanel,SF.base); syncSlider('f-slider','formula-content'); }
+  }
+}
+
+/* ----------------------------- bottom panels --------------------------- */
+function renderBottom(){
+  const infoEl=document.getElementById('info-content');
+  const chipsEl=document.getElementById('chips-scroll');
+
+  // info panel (n, d, counts)
+  const nReal=S.chambers.filter(c=>c.real).length, nVirt=S.chambers.length-nReal;
+  if(infoEl){
+    const warn=S.enumCapped?'<div style="color:var(--virt);font-size:0.9em;margin-top:2px">capped</div>':'';
+    infoEl.style.fontSize=SI.base+'px';
+    infoEl.innerHTML=`
+      <div class="iv"><span>n</span><span style="color:var(--ink);font-weight:600">${S.pts.length}</span></div>
+      <div class="iv"><span>d</span><span style="color:var(--ink);font-weight:600">${S.pts.length-3}</span></div>
+      <div class="iv"><span style="color:var(--green)">realizable</span><span style="color:var(--green);font-weight:600">${nReal}</span></div>
+      <div class="iv"><span style="color:var(--virt)">virtual</span><span style="color:var(--virt);font-weight:600">${nVirt}</span></div>
+      ${warn}`;
+  }
+
+  renderTopoOverlay();
+
+  // chips
+  if(!chipsEl) return;
+  const brow=document.getElementById('bottom-row'); if(brow)brow.style.height=S.bottomH+'px';
+  if(!S.generic){
+    chipsEl.innerHTML=`<div class="note warn" style="padding:8px;align-self:center">Non-generic — drag a point to recover.</div>`;
+    return;
+  }
+  let html='';
+  // rows that fit in the selected chip at 46px/1.25 line-height
+  const selRows=Math.max(1,Math.floor((S.bottomH-59)/58));
+  S.chambers.forEach((c,idx)=>{
+    const sel=idx===S.sel;
+    const tris=c.triangles.map(t=>`<span data-t="${t.join(',')}">{`+t.map(x=>x+1).join('')+'}</span>').join('');
+    const gstyle=sel?` style="grid-template-rows:repeat(${Math.min(selRows,c.triangles.length)},auto)"`:'';
+    html+=`<div class="chip ${sel?'sel':''}" data-idx="${idx}">
+      <div class="chead"><span class="dot ${c.real?'real':'virt'}"></span><b>${c.real?'real':'virtual'}</b><span class="meta">${c.triangles.length}△</span></div>
+      <div class="tris"${gstyle}>${tris}</div></div>`;
+  });
+  chipsEl.innerHTML=html;
+  chipsEl.querySelectorAll('.chip').forEach(el=>el.onclick=()=>selectFromList(parseInt(el.dataset.idx)));
+  const selChip=chipsEl.querySelector('.chip.sel');
+  if(selChip){
+    selChip.querySelectorAll('.tris span').forEach(sp=>{
+      sp.onclick=e=>{e.stopPropagation();startFlip(sp);};
+    });
+    applyFlipClasses(selChip);
+  }
+}
+function renderTopoOverlay(){
+  const el=document.getElementById('topo-content');
+  const fib=document.getElementById('fib-content');
+  if(!el||!fib)return;
+  const ch=S.curChamber;
+  if(!ch||!S.generic){ el.innerHTML=''; fib.innerHTML=''; renderUPanel(); return; }
+  if(ch.topo&&ch.topo.ok){
+    if(ch.topo.Z==='\\varnothing'){
+      el.innerHTML=`<div class="ov-big" data-tex="Z=\\varnothing\\;\\text{(Poincaré)}"></div>`;
+      fib.innerHTML='';
+    } else {
+      el.innerHTML=`<div class="ov-big" data-tex="Z = ${ch.topo.Z}"></div>`;
+      fib.innerHTML=`<div class="ov-big" data-tex="Z\\;\\xrightarrow{\\;S^1\\;}\\;N=U/\\mathbb{C}"></div>`;
+    }
+    if(window.katex){
+      renderMath(el); renderMath(fib);
+      if(ST.manual)applySize('topo-content',ST.px);
+      else{ fitBig(el,ST.base); syncSlider('t-slider','topo-content'); }
+      if(SB.manual)applySize('fib-content',SB.px);
+      else{ fitBig(fib,SB.base); syncSlider('b-slider','fib-content'); }
+    }
+  } else {
+    el.innerHTML=''; fib.innerHTML='';
+  }
+  renderUPanel();
+}
+function renderUPanel(){
+  const el=document.getElementById('u-content'); if(!el)return;
+  const n=S.pts.length;
+  const seqTex=`U\\;\\xrightarrow{\\;\\mathbb{C}\\;}\\;N=U/\\mathbb{C}`;
+  const ch=S.curChamber;
+  const defLines=[];
+  if(ch&&S.generic&&ch.triangles&&ch.triangles.length){
+    // U = ⋃_α {z : z_i ≠ 0 ∀ i∈E_α}  (BZ);  all nonzero ⟺ product nonzero
+    const terms=ch.triangles.map(t=>`\\{z_{${t[0]+1}}z_{${t[1]+1}}z_{${t[2]+1}}{\\neq}0\\}`);
+    const PER=6;
+    for(let i=0;i<terms.length;i+=PER){
+      const line=terms.slice(i,i+PER).join('\\cup');
+      defLines.push(i===0?`U=${line}`:`\\phantom{U=}\\cup\\,${line}`);
+    }
+  } else {
+    defLines.push(`U=\\bigcup_{\\alpha}\\{z_i{\\neq}0\\;\\forall i\\in E_{\\alpha}\\}`);
+  }
+  el.innerHTML=`<div id="u-seq"><div class="ov-big" data-tex="${seqTex}"></div></div>`+
+    `<div id="u-def">${defLines.map(l=>`<div class="ov-big" data-tex="${l}"></div>`).join('')}</div>`;
+  if(window.katex){
+    renderMath(el);
+    if(SU.manual)applySize('u-content',SU.px);
+    else{
+      fitBig(document.getElementById('u-seq'),SU.base);
+      fitBig(document.getElementById('u-def'),SU.base);
+      syncSlider('u-slider','u-def');
+    }
+  }
+}
+function renderMath(root,dm=true){root.querySelectorAll('[data-tex]').forEach(el=>{try{katex.render(el.dataset.tex,el,{throwOnError:false,displayMode:dm});}catch(e){el.textContent=el.dataset.tex;}});}
+function fitBig(rootEl,base=64,perRow=false){
+  const stage=document.getElementById('stage');
+  const avail=stage?Math.max(80,stage.clientWidth*0.46):360;
+  const bigs=[...rootEl.querySelectorAll('.ov-big')];
+  bigs.forEach(b=>b.style.fontSize=base+'px');
+  if(perRow){
+    bigs.forEach(b=>{ const k=b.querySelector('.katex'); if(!k)return;
+      const w=Math.max(k.scrollWidth,b.scrollWidth);
+      const fs=w>avail?Math.max(8.5,base*avail/w-0.5):base;
+      b.style.fontSize=fs+'px'; });
+    return;
+  }
+  let minScale=1;
+  bigs.forEach(b=>{ const k=b.querySelector('.katex'); if(!k)return;
+    const w=Math.max(k.scrollWidth,b.scrollWidth); if(w>avail) minScale=Math.min(minScale,avail/w); });
+  const fs=Math.max(8.5,base*minScale-0.5);
+  bigs.forEach(b=>b.style.fontSize=fs+'px');
+}
+function fmt(x){if(Math.abs(x)<0.05)x=0;return (Math.round(x*10)/10).toFixed(1);}
+
+/* ------------- replacement property: T1 → pick i → unique T2 ----------- */
+const FLIP={t1:null,t2:null};
+function clearFlip(){FLIP.t1=null;FLIP.t2=null;closeFlipPicker();}
+function applyFlipClasses(chipEl){
+  chipEl=chipEl||document.querySelector('#chips-scroll .chip.sel');
+  if(!chipEl)return;
+  const k1=FLIP.t1?FLIP.t1.join(','):null, k2=FLIP.t2?FLIP.t2.join(','):null;
+  chipEl.querySelectorAll('.tris span').forEach(sp=>{
+    sp.classList.toggle('t1',sp.dataset.t===k1);
+    sp.classList.toggle('t2',sp.dataset.t===k2);
+  });
+}
+function startFlip(sp){
+  FLIP.t1=sp.dataset.t.split(',').map(Number);
+  FLIP.t2=null;
+  applyFlipClasses(); draw();
+  openFlipPicker(sp,FLIP.t1);
+}
+let _picker=null;
+function closeFlipPicker(){
+  if(_picker){_picker.remove();_picker=null;document.removeEventListener('pointerdown',_pickerOutside,true);}
+}
+function _pickerOutside(e){if(_picker&&!_picker.contains(e.target))closeFlipPicker();}
+function openFlipPicker(anchor,t1){
+  closeFlipPicker();
+  const n=S.pts.length;
+  const d=document.createElement('div'); d.id='flip-picker';
+  d.innerHTML=`<span class="fp-label">i&thinsp;=</span>`+
+    Array.from({length:n},(_,k)=>k).filter(k=>!t1.includes(k))
+      .map(k=>`<button data-i="${k}">${k+1}</button>`).join('');
+  document.body.appendChild(d);
+  const r=anchor.getBoundingClientRect();
+  d.style.left=Math.max(8,Math.min(r.left,window.innerWidth-d.offsetWidth-8))+'px';
+  d.style.top=Math.max(8,r.top-d.offsetHeight-10)+'px';
+  d.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();pickFlip(parseInt(b.dataset.i));});
+  _picker=d;
+  setTimeout(()=>document.addEventListener('pointerdown',_pickerOutside,true),0);
+}
+function pickFlip(i){
+  closeFlipPicker();
+  const ch=S.curChamber, t1=FLIP.t1; if(!ch||!t1)return;
+  // unique T2 ∈ chamber with i ∈ T2 and |T2 ∩ T1| = 2
+  FLIP.t2=ch.triangles.find(t=>t.includes(i)&&t.filter(x=>t1.includes(x)).length===2)||null;
+  applyFlipClasses(); draw();
+}
+
+/* ============================ selection ================================= */
+function scrollSelIntoView(){const el=document.querySelector('#chips-scroll .chip.sel');if(el)el.scrollIntoView({inline:'nearest',block:'nearest'});}
+function selectFromList(idx){
+  clearFlip();
+  S.sel=idx; const ch=S.chambers[idx]; if(!ch)return;
+  S.curChamber=ch;
+  if(ch.real){S.center=ch.center; S.selTriKeys=null;}
+  else {S.center=null; S.selTriKeys=new Set(ch.triKeys);}
+  renderBottom(); renderOverlay(); draw(); scrollSelIntoView();
+}
+function selectByCenter(nu){
+  clearFlip();
+  const ch=buildFromCenter(S.pts,nu); if(!ch)return;
+  S.curChamber=ch; S.center=nu; S.selTriKeys=null;
+  // match in list for highlight
+  const key=canonTri(ch.triKeys); S.sel=S.chambers.findIndex(c=>canonTri(c.triKeys)===key);
+  renderBottom(); renderOverlay(); draw(); scrollSelIntoView();
+}
+function canonTri(triKeys){return [...triKeys].sort().join('|');}
+function updateCurrentLive(){
+  if(S.center){const ch=buildFromCenter(S.pts,S.center); if(ch)S.curChamber=ch;}
+  else if(S.selTriKeys){S.curChamber=buildFromTriKeys(S.pts,S.selTriKeys);}
+}
+function reconcileSelection(){
+  // after re-enumeration: keep same chamber if still present, else best match
+  if(!S.curChamber){S.sel=S.chambers.length?0:-1; if(S.sel>=0)selectFromList(0); return;}
+  const key=canonTri(S.curChamber.triKeys);
+  let idx=S.chambers.findIndex(c=>canonTri(c.triKeys)===key);
+  if(idx<0){ // best match by shared triangles
+    let bs=-1; for(let i=0;i<S.chambers.length;i++){let sh=0;for(const k of S.chambers[i].triKeys)if(S.curChamber.triKeys.has(k))sh++;if(sh>bs){bs=sh;idx=i;}}
+  }
+  if(idx>=0) selectFromList(idx);
+}
+
+/* ============================ interaction ============================== */
+function regularNGon(n){const pts=[];for(let i=0;i<n;i++){const jit=0.09*Math.sin(i*2.3+1.0);const a=2*Math.PI*i/n+Math.PI/2+jit;const r=1+0.03*Math.cos(i*1.7);pts.push({x:+(r*Math.cos(a)).toFixed(6),y:+(r*Math.sin(a)).toFixed(6)});}return pts;}
+function recomputeList(){
+  S.generic=checkGeneric(S.pts);
+  if(S.generic){const r=enumerateChambers(S.pts);S.chambers=r.chambers;S.enumCapped=r.capped;}
+  else{S.chambers=[];S.sel=-1;S.curChamber=null;}
+}
+function init(){
+  recomputeList();
+  if(S.generic&&S.chambers.length){
+    const c={x:0,y:0};for(const p of S.pts){c.x+=p.x;c.y+=p.y;}c.x/=S.pts.length;c.y/=S.pts.length;
+    if(convexHullContains(S.pts,c)&&genericPoint(S.pts,c)) selectByCenter(c);
+    else selectFromList(S.chambers.findIndex(x=>x.real)>=0?S.chambers.findIndex(x=>x.real):0);
+  }
+}
+function setN(n){n=Math.max(4,Math.min(9,n));S.n=n;S.pts=regularNGon(n);S.sel=-1;S.curChamber=null;S.center=null;S.selTriKeys=null;clearFlip();
+  const nvalEl=document.getElementById('nval'); if(nvalEl)nvalEl.textContent=n;
+  init();renderBottom();renderOverlay();renderUPanel();fitView();draw();}
+
+function pickPoint(px,py){for(let i=0;i<S.pts.length;i++)if(Math.hypot(wx(S.pts[i].x)-px,wy(S.pts[i].y)-py)<13)return i;return -1;}
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const pk=pickPoint(px,py);
+  if(pk>=0){clearFlip();S.drag=pk;cv.setPointerCapture(e.pointerId);return;}
+  // grab the diagram: pan on drag, select chamber on plain click (resolved at pointerup)
+  S.pan={sx:px,sy:py,ox:view.ox,oy:view.oy,moved:false};
+  cv.setPointerCapture(e.pointerId);
+  cv.style.cursor='grabbing';
+});
+const MIN_PT_DIST=0.08;
+cv.addEventListener('pointermove',e=>{
+  if(S.drag<0){
+    if(S.pan){
+      const r0=cv.getBoundingClientRect(),qx=e.clientX-r0.left,qy=e.clientY-r0.top;
+      const dx=qx-S.pan.sx,dy=qy-S.pan.sy;
+      if(!S.pan.moved&&Math.hypot(dx,dy)>4)S.pan.moved=true;
+      if(S.pan.moved){view.ox=S.pan.ox+dx;view.oy=S.pan.oy+dy;draw();}
+    }
+    return;
+  }
+  const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const nx=sx2w(px),ny=sy2w(py);
+  let clash=false;
+  for(let i=0;i<S.pts.length;i++){if(i===S.drag)continue;if(Math.hypot(nx-S.pts[i].x,ny-S.pts[i].y)<MIN_PT_DIST){clash=true;break;}}
+  if(!clash) S.pts[S.drag]={x:nx,y:ny};
+  S.generic=checkGeneric(S.pts);
+  updateCurrentLive();
+  renderOverlay();
+  renderTopoOverlay();
+  draw();
+});
+cv.addEventListener('pointerup',e=>{
+  if(S.pan){
+    const wasClick=!S.pan.moved; S.pan=null; cv.style.cursor='grab';
+    if(wasClick&&S.generic){
+      const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+      const q={x:sx2w(px),y:sy2w(py)};
+      if(convexHullContains(S.pts,q)&&genericPoint(S.pts,q)) selectByCenter(q);
+    }
+    return;
+  }
+  if(S.drag<0)return; S.drag=-1;
+  recomputeList(); reconcileSelection();
+  renderBottom(); renderOverlay(); draw();
+});
+
+document.getElementById('plus').onclick=()=>setN(S.n+1);
+document.getElementById('minus').onclick=()=>setN(S.n-1);
+document.getElementById('reset').onclick=()=>setN(S.n);
+// corner sliders: direct font size, no fit clamp (overlap allowed — user decides)
+function bindSlider(sid,state,cid){
+  const sl=document.getElementById(sid); if(!sl)return;
+  sl.addEventListener('input',()=>{state.manual=true;state.px=+sl.value;applySize(cid,state.px);});
+}
+bindSlider('f-slider',SF,'formula-content');
+bindSlider('t-slider',ST,'topo-content');
+bindSlider('u-slider',SU,'u-content');
+bindSlider('b-slider',SB,'fib-content');
+document.getElementById('iplus').onclick=()=>{SI.base=Math.min(SI.base+2,32);const el=document.getElementById('info-content');if(el)el.style.fontSize=SI.base+'px';};
+document.getElementById('iminus').onclick=()=>{SI.base=Math.max(SI.base-2,8);const el=document.getElementById('info-content');if(el)el.style.fontSize=SI.base+'px';};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeFlipPicker();
+  else if(e.key===']') setN(S.n+1);
+  else if(e.key==='[') setN(S.n-1);
+  else if(e.key==='r'||e.key==='R') setN(S.n);
+});
+
+/* bottom strip resize */
+const _bhandle=document.getElementById('bottom-handle');
+let _bh=null;
+if(_bhandle){
+  _bhandle.addEventListener('pointerdown',e=>{
+    e.stopPropagation(); _bhandle.setPointerCapture(e.pointerId); _bhandle.classList.add('act');
+    _bh={sy:e.clientY,oh:S.bottomH};
+  });
+  _bhandle.addEventListener('pointermove',e=>{
+    if(!_bh)return;
+    S.bottomH=Math.max(36,_bh.oh-(e.clientY-_bh.sy));
+    const brow=document.getElementById('bottom-row'); if(brow)brow.style.height=S.bottomH+'px';
+    // cheap canvas-only resize while dragging (no KaTeX re-render)
+    const rc=cv.parentElement.getBoundingClientRect();W=rc.width;H=rc.height;
+    cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);fitView();draw();
+  });
+  _bhandle.addEventListener('pointerup',()=>{_bh=null;_bhandle.classList.remove('act');renderBottom();scrollSelIntoView();});
+}
+
+/* ============================ boot ===================================== */
+function boot(){S.pts=regularNGon(S.n);S.generic=checkGeneric(S.pts);resize();init();const tryMath=()=>{if(window.katex){renderBottom();renderOverlay();renderUPanel();fitView();draw();}else setTimeout(tryMath,60);};tryMath();}
+window.addEventListener('resize',resize);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>resize());
+boot();
+</script>
+</body>
+</html>

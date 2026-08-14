@@ -1,0 +1,8 @@
+# Vercel CLI link (contains your project/org IDs — keep local)
+.vercel
+
+# macOS
+.DS_Store
+
+# superseded draft — kept locally, not published (also in .vercelignore)
+index v0.1.html
