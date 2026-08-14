@@ -5,7 +5,9 @@ construction: a configuration of exponents
 $\Lambda_1,\dots,\Lambda_n\in\mathbb C$ determines a holomorphic $\mathbb C$-action on
 $\mathbb{CP}^{n-1}$,
 
-$$t\cdot[z_1:\cdots:z_n]=[e^{\Lambda_1t}z_1:\cdots:e^{\Lambda_nt}z_n],$$
+$$
+t\cdot[z_1:\cdots:z_n]=[e^{\Lambda_1t}z_1:\cdots:e^{\Lambda_nt}z_n],
+$$
 
 and the app computes, in real time as you drag the $\Lambda_i$, the open set $U$ on which
 the action is free and proper, the compact complex manifold $N=U/\mathbb C$, and the
@@ -21,8 +23,8 @@ Single self-contained `index.html`. No build step, no dependencies except KaTeX 
 Notation follows **Battaglia–Zaffran**, *Foliations modeling nonrational simplicial toric
 varieties* ([arXiv:1108.1637](https://arxiv.org/abs/1108.1637)):
 
-- bases $E_\alpha^c\subset\{1,\dots,n\}$ of size $2m+1=3$ — the **triangles**;
-- a **virtual chamber** is the collection $\mathcal E=\{E_\alpha^c\}$;
+- bases $E_\alpha^c\subset\lbrace 1,\dots,n\rbrace$ of size $2m+1=3$ — the **triangles**;
+- a **virtual chamber** is the collection $\mathcal E=\lbrace E_\alpha^c\rbrace$;
 - it is **realizable** $\iff\bigcap_\alpha\operatorname{int}P_\alpha\neq\varnothing$,
   where $P_\alpha=\operatorname{conv}(\Lambda_i)_{i\in E_\alpha^c}$ (regularity criterion #4);
 - **walls** are the lines through pairs of points;
@@ -30,8 +32,10 @@ varieties* ([arXiv:1108.1637](https://arxiv.org/abs/1108.1637)):
 
 ## The open set $U$
 
-$$U=\bigcup_{E^c\in\mathcal E}\lbrace z: z_i\neq0\ \ \forall i\in E^c\rbrace
- \;=\;\bigcup_{\lbrace i,j,k\rbrace\in\mathcal E}\lbrace z_iz_jz_k\neq0\rbrace$$
+$$
+U=\bigcup_{E^c\in\mathcal E}\lbrace z: z_i\neq0\ \ \forall i\in E^c\rbrace
+ \;=\;\bigcup_{\lbrace i,j,k\rbrace\in\mathcal E}\lbrace z_iz_jz_k\neq0\rbrace
+$$
 
 The app prints this expansion explicitly for the selected chamber. Note this is a **union
 indexed by the bases** — the complement is a coordinate-subspace arrangement indexed not by
@@ -41,13 +45,15 @@ which is what lets it apply verbatim to virtual chambers.
 
 ## Topology
 
-The López de Medrano partition (*Topology of the intersection of quadrics in $\mathbb R^n$*,
-Thms 1–2) splits $\{1,\dots,n\}$ into $k$ classes of sizes $(n_1,\dots,n_k)$ with $k$ odd;
+The López de Medrano partition (*Topology of the intersection of quadrics in* $\mathbb R^n$,
+Thms 1–2) splits $\lbrace 1,\dots,n\rbrace$ into $k$ classes of sizes $(n_1,\dots,n_k)$ with $k$ odd;
 with $k=2l+1$ and $d_i=n_i+\cdots+n_{i+l-1}$, applied in **doubled (complex)** form:
 
-$$k=1:\ Z=\varnothing\qquad
+$$
+k=1:\ Z=\varnothing\qquad
 k=3:\ Z=\prod_{i=1}^{3}S^{2n_i-1}\qquad
-k\ge5:\ Z=\#_i\,S^{2d_i-1}\times S^{2n-2d_i-2}$$
+k\ge5:\ Z=\#_i\,S^{2d_i-1}\times S^{2n-2d_i-2}
+$$
 
 and $N\approx Z/S^1$, the diagonal Hopf circle acting freely (cf. Meersseman; Panov
 [arXiv:2411.03366](https://arxiv.org/abs/2411.03366)), so $S^1\hookrightarrow Z\to N$ is a
@@ -106,8 +112,8 @@ Checked against the live build:
 (for the regular $n$-gon starting configuration; virtual chambers first appear at $n=6$).
 Every chamber at every $n$ in this range has odd $k$, as it must.
 
-Spot checks: the central chamber gives $\#_5\,S^3\times S^4$ for the pentagon and
-$\#_7\,S^5\times S^6$ for the heptagon. The unique virtual chamber at $n=6$ is the
+Spot checks: the central chamber gives $\\#_5\,S^3\times S^4$ for the pentagon and
+$\\#_7\,S^5\times S^6$ for the heptagon. The unique virtual chamber at $n=6$ is the
 octahedron $\lbrace 135,136,145,146,235,236,245,246\rbrace$, with classes
 $\lbrace 1,2\rbrace,\lbrace 3,4\rbrace,\lbrace 5,6\rbrace$ and $Z=S^3\times S^3\times S^3$ — matching the central realizable
 chamber, exactly as Bosio's deformation predicts.
