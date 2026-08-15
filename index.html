@@ -45,8 +45,21 @@
   #flip-picker button:hover{border-color:var(--accent);background:rgba(88,166,255,.15)}
   .ov-big{font-size:30px;line-height:1.2;white-space:nowrap}
   .ov-big .katex{font-size:1em}
-  #bottom-handle{flex:0 0 auto;height:6px;background:var(--line);cursor:ns-resize;transition:background .15s}
-  #bottom-handle:hover,#bottom-handle.act{background:var(--accent)}
+  #bottom-handle{flex:0 0 auto;height:15px;background:var(--line);cursor:ns-resize;transition:background .15s;
+    display:flex;align-items:center;justify-content:center;gap:11px;user-select:none;overflow:hidden}
+  #bottom-handle>*{pointer-events:none}
+  #bottom-handle .grip{height:3px;width:42px;border-radius:2px;background:var(--muted);opacity:.5;transition:.15s}
+  #bottom-handle .hint{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+    opacity:.8;white-space:nowrap;transition:opacity .25s,max-width .25s;max-width:220px}
+  #bottom-handle:hover{background:var(--accent)}
+  #bottom-handle:hover .grip{background:#fff;opacity:.95}
+  #bottom-handle:hover .hint{color:#fff;opacity:1}
+  #bottom-handle.act{background:var(--accent)}
+  /* once the strip is genuinely open the label has done its job — keep only the grips */
+  #bottom-handle.expanded .hint{opacity:0;max-width:0}
+  #bottom-handle.expanded:hover .hint{opacity:1;max-width:220px}
+  @keyframes gripNudge{0%,100%{transform:translateY(0)}30%{transform:translateY(-3px)}60%{transform:translateY(0)}}
+  #bottom-handle.nudge .grip,#bottom-handle.nudge .hint{animation:gripNudge 1.5s ease-in-out 2}
   #bottom-row{flex:0 0 auto;display:flex;background:var(--panel);border-top:1px solid var(--line);height:56px;overflow:hidden}
   #info-panel{flex:0 0 200px;padding:8px 10px 8px 12px;border-right:1px solid var(--line);color:var(--muted);display:flex;flex-direction:column;justify-content:flex-start;gap:5px;overflow:hidden}
   #info-content{font-size:12px;display:flex;flex-direction:column;gap:3px}
@@ -95,7 +108,11 @@
       </div>
     </div>
   </div>
-  <div id="bottom-handle"></div>
+  <div id="bottom-handle" title="Drag up to expand the chamber strip">
+    <span class="grip"></span>
+    <span class="hint">&#9650;&nbsp; drag up for more &nbsp;&#9650;</span>
+    <span class="grip"></span>
+  </div>
   <div id="bottom-row">
     <div id="info-panel">
       <div class="panel-ctrl" style="margin-top:0">
@@ -498,7 +515,7 @@ function renderUPanel(){
       defLines.push(i===0?`U=${line}`:`\\phantom{U=}\\cup\\,${line}`);
     }
   } else {
-    defLines.push(`U=\\bigcup_{\\alpha}\\{z_i{\\neq}0\\;\\forall i\\in E_{\\alpha}\\}`);
+    defLines.push(`U=\\bigcup_{\\alpha}\\{z_i{\\neq}0\\;\\forall i\\in E_{\\alpha}^{c}\\}`);
   }
   el.innerHTML=`<div id="u-seq"><div class="ov-big" data-tex="${seqTex}"></div></div>`+
     `<div id="u-def">${defLines.map(l=>`<div class="ov-big" data-tex="${l}"></div>`).join('')}</div>`;
@@ -703,15 +720,24 @@ document.addEventListener('keydown',e=>{
 /* bottom strip resize */
 const _bhandle=document.getElementById('bottom-handle');
 let _bh=null;
+/* the label is only useful while the strip is still collapsed */
+function updateHandleHint(){
+  if(!_bhandle)return;
+  _bhandle.classList.toggle('expanded',S.bottomH>110);
+}
 if(_bhandle){
+  // one-time nudge so the handle is noticed at all; cancelled by the first drag
+  setTimeout(()=>{ if(S.bottomH<=110&&!_bh) _bhandle.classList.add('nudge'); },900);
   _bhandle.addEventListener('pointerdown',e=>{
     e.stopPropagation(); _bhandle.setPointerCapture(e.pointerId); _bhandle.classList.add('act');
+    _bhandle.classList.remove('nudge');
     _bh={sy:e.clientY,oh:S.bottomH};
   });
   _bhandle.addEventListener('pointermove',e=>{
     if(!_bh)return;
     S.bottomH=Math.max(36,_bh.oh-(e.clientY-_bh.sy));
     const brow=document.getElementById('bottom-row'); if(brow)brow.style.height=S.bottomH+'px';
+    updateHandleHint();
     // cheap canvas-only resize while dragging (no KaTeX re-render)
     const rc=cv.parentElement.getBoundingClientRect();W=rc.width;H=rc.height;
     cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
@@ -721,7 +747,7 @@ if(_bhandle){
 }
 
 /* ============================ boot ===================================== */
-function boot(){S.pts=regularNGon(S.n);S.generic=checkGeneric(S.pts);resize();init();const tryMath=()=>{if(window.katex){renderBottom();renderOverlay();renderUPanel();fitView();draw();}else setTimeout(tryMath,60);};tryMath();}
+function boot(){S.pts=regularNGon(S.n);S.generic=checkGeneric(S.pts);resize();init();updateHandleHint();const tryMath=()=>{if(window.katex){renderBottom();renderOverlay();renderUPanel();fitView();draw();}else setTimeout(tryMath,60);};tryMath();}
 window.addEventListener('resize',resize);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>resize());
 boot();
