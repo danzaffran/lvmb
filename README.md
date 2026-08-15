@@ -52,7 +52,7 @@ with $k=2l+1$ and $d_i=n_i+\cdots+n_{i+l-1}$, applied in **doubled (complex)** f
 $$
 k=1:\ Z=\varnothing\qquad
 k=3:\ Z=\prod_{i=1}^{3}S^{2n_i-1}\qquad
-k\ge5:\ Z=\#_i\,S^{2d_i-1}\times S^{2n-2d_i-2}
+k\ge5:\ Z=\\#_i\,S^{2d_i-1}\times S^{2n-2d_i-2}
 $$
 
 and $N\approx Z/S^1$, the diagonal Hopf circle acting freely (cf. Meersseman; Panov
