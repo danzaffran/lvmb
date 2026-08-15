@@ -25,8 +25,8 @@ varieties* ([arXiv:1108.1637](https://arxiv.org/abs/1108.1637)):
 
 - bases $E_\alpha^c\subset\lbrace 1,\dots,n\rbrace$ of size $2m+1=3$ — the **triangles**;
 - a **virtual chamber** is the collection $\mathcal E=\lbrace E_\alpha^c\rbrace$;
-- it is **realizable** $\iff\bigcap_\alpha\operatorname{int}P_\alpha\neq\varnothing$,
-  where $P_\alpha=\operatorname{conv}(\Lambda_i)_{i\in E_\alpha^c}$ (regularity criterion #4);
+- it is **realizable** $\iff\bigcap_\alpha\mathrm{int}\,P_\alpha\neq\varnothing$,
+  where $P_\alpha=\mathrm{conv}(\Lambda_i)_{i\in E_\alpha^c}$ (regularity criterion #4);
 - **walls** are the lines through pairs of points;
 - a point is **indispensable** iff its index lies in every base.
 
